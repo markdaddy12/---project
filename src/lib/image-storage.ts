@@ -5,7 +5,7 @@ import { put } from "@vercel/blob";
 
 const UPLOAD_DIR = path.join(process.cwd(), "public", "uploads");
 
-function useBlobStorage(): boolean {
+function isBlobStorageEnabled(): boolean {
   return Boolean(process.env.BLOB_READ_WRITE_TOKEN);
 }
 
@@ -28,7 +28,7 @@ export async function saveUploadedImage(
   const ext = validateImage(file, buffer);
   const mimeType = file.type || `image/${ext === "jpg" ? "jpeg" : ext}`;
 
-  if (useBlobStorage()) {
+  if (isBlobStorageEnabled()) {
     const blob = await put(`homework/${uuidv4()}.${ext}`, buffer, {
       access: "public",
       contentType: mimeType,
