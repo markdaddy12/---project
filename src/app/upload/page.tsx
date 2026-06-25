@@ -3,6 +3,7 @@
 import { useEffect, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
+import { upload } from "@vercel/blob/client";
 import { HOMEWORK_TYPES } from "@/lib/constants";
 
 interface Student {
@@ -22,12 +23,18 @@ function UploadForm() {
   const [file, setFile] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [useClientUpload, setUseClientUpload] = useState(false);
 
   useEffect(() => {
     fetch("/api/students")
       .then((r) => r.json())
       .then(setStudents)
       .catch(() => setError("加载学生列表失败"));
+
+    fetch("/api/health")
+      .then((r) => r.json())
+      .then((data) => setUseClientUpload(Boolean(data?.config?.blob)))
+      .catch(() => setUseClientUpload(false));
   }, []);
 
   function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -48,13 +55,37 @@ function UploadForm() {
     setLoading(true);
     setError("");
 
-    const formData = new FormData();
-    formData.append("studentId", studentId);
-    formData.append("homeworkType", homeworkType);
-    if (assignmentId) formData.append("assignmentId", assignmentId);
-    formData.append("image", file);
-
     try {
+      if (useClientUpload) {
+        // 浏览器直传 Blob，不受 4.5MB 服务端限制
+        setLoading(true);
+        const blob = await upload(file.name, file, {
+          access: "public",
+          handleUploadUrl: "/api/upload",
+        });
+
+        const res = await fetch("/api/submissions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            studentId,
+            homeworkType,
+            assignmentId: assignmentId || undefined,
+            imageUrl: blob.url,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "上传失败");
+        router.push(`/submissions/${data.id}`);
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("studentId", studentId);
+      formData.append("homeworkType", homeworkType);
+      if (assignmentId) formData.append("assignmentId", assignmentId);
+      formData.append("image", file);
+
       const res = await fetch("/api/submissions", {
         method: "POST",
         body: formData,
@@ -73,6 +104,12 @@ function UploadForm() {
       {assignmentId && (
         <div className="rounded-xl bg-brand-50 px-3 py-2 text-sm text-brand-700">
           关联作业任务，提交后将自动标记为已交
+        </div>
+      )}
+
+      {useClientUpload && (
+        <div className="rounded-xl bg-green-50 px-3 py-2 text-xs text-green-700">
+          已启用云端直传，支持大图上传
         </div>
       )}
 
@@ -151,7 +188,7 @@ function UploadForm() {
       )}
 
       <button type="submit" className="btn-primary w-full" disabled={loading}>
-        {loading ? "AI 批改中，请稍候…" : "上传并批改"}
+        {loading ? "上传批改中，请稍候…" : "上传并批改"}
       </button>
     </form>
   );

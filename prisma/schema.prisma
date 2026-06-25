@@ -27,7 +27,9 @@ model Submission {
   assignmentId   String?
   assignment     HomeworkAssignment? @relation(fields: [assignmentId], references: [id], onDelete: SetNull)
   homeworkType   String
-  imagePath      String
+  imagePath      String              @db.Text
+  imageData      String?             @db.Text
+  imageMime      String?
   recognizedText String?
   summary        String?
   parentReport   String?

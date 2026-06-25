@@ -1,3 +1,7 @@
-import { saveUploadedImage, loadImageForGrading } from "./image-storage";
-
-export { saveUploadedImage, loadImageForGrading };
+export {
+  saveUploadedImage,
+  saveFromBlobUrl,
+  loadImageForGrading,
+  getSubmissionImageSrc,
+  toDataUrl,
+} from "./image-storage";

@@ -66,7 +66,11 @@ export async function POST(request: Request, { params }: Params) {
     return NextResponse.json({ error: "作业不存在" }, { status: 404 });
   }
 
-  const { base64, mimeType } = await loadImageForGrading(submission.imagePath);
+  const { base64, mimeType } = await loadImageForGrading({
+    imagePath: submission.imagePath,
+    imageData: submission.imageData,
+    imageMime: submission.imageMime,
+  });
 
   await prisma.submission.update({
     where: { id },

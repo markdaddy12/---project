@@ -23,6 +23,8 @@ interface Submission {
   id: string;
   homeworkType: string;
   imagePath: string;
+  imageData?: string | null;
+  imageMime?: string | null;
   recognizedText: string | null;
   summary: string | null;
   parentReport: string | null;
@@ -136,6 +138,11 @@ export default function SubmissionPage() {
 
   const activeCorrections = submission.corrections.filter((c) => !c.isIgnored);
 
+  const imageSrc =
+    submission.imagePath === "inline" && submission.imageData
+      ? `data:${submission.imageMime || "image/jpeg"};base64,${submission.imageData}`
+      : submission.imagePath;
+
   return (
     <div className="space-y-4">
       <div className="flex items-start justify-between gap-3">
@@ -155,7 +162,7 @@ export default function SubmissionPage() {
       <div className="card">
         <div className="relative h-56 w-full">
           <Image
-            src={submission.imagePath}
+            src={imageSrc}
             alt="作业原图"
             fill
             className="rounded-xl object-contain"
