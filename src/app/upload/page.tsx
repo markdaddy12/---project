@@ -153,33 +153,53 @@ function UploadForm() {
 
         <div>
           <label className="label">作业照片</label>
-          <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 py-10 transition hover:border-brand-400 hover:bg-brand-50">
-            {preview ? (
-              <div className="relative h-48 w-full px-4">
-                <Image
-                  src={preview}
-                  alt="作业预览"
-                  fill
-                  className="rounded-xl object-contain"
-                  unoptimized
+          {preview ? (
+            <div className="relative h-48 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4">
+              <Image
+                src={preview}
+                alt="作业预览"
+                fill
+                className="rounded-xl object-contain"
+                unoptimized
+              />
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-2">
+              <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 py-8 transition hover:border-brand-400 hover:bg-brand-50">
+                <span className="text-3xl">🖼️</span>
+                <span className="mt-2 text-sm font-medium text-slate-600">从相册选择</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={handleFileChange}
                 />
-              </div>
-            ) : (
-              <>
-                <span className="text-4xl">📷</span>
-                <span className="mt-2 text-sm font-medium text-slate-600">
-                  点击拍照或选择图片
-                </span>
-              </>
-            )}
-            <input
-              type="file"
-              accept="image/*"
-              capture="environment"
-              className="hidden"
-              onChange={handleFileChange}
-            />
-          </label>
+              </label>
+              <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 py-8 transition hover:border-brand-400 hover:bg-brand-50">
+                <span className="text-3xl">📷</span>
+                <span className="mt-2 text-sm font-medium text-slate-600">现场拍照</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  className="hidden"
+                  onChange={handleFileChange}
+                />
+              </label>
+            </div>
+          )}
+          {preview && (
+            <button
+              type="button"
+              className="btn-secondary mt-2 w-full text-sm"
+              onClick={() => {
+                setFile(null);
+                setPreview(null);
+              }}
+            >
+              重新选择图片
+            </button>
+          )}
         </div>
       </div>
 
